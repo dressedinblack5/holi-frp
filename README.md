@@ -90,9 +90,13 @@ next action. It never executes destructive commands.
 1. **Probe state** - `DeviceProbe` detects the current device state over
    `adb devices` / `fastboot devices` (OS, recovery, sideload, fastboot,
    fastbootd, absent, ambiguous, wrong device).
-2. **Registered-serial pin** - if the attached serial is not the registered
-   device (`REGISTERED_SERIAL = ZY32HTHCBZ`), the wizard refuses to proceed
-   and asks for the correct device to be connected.
+2. **Registered-serial gate** - the attached serial is checked against the
+   `registered_serials` allowlist in `models.yaml` (default: `ZY32HTHCBZ` +
+   the `REGISTERED_SERIAL` fallback pin). A serial that is not on the
+   allowlist is reported as `UNREGISTERED`: the wizard refuses to print
+   destructive guidance unless the technician explicitly confirms that exact
+   unit is authorized. A serial that is pinned (mismatch) is refused outright
+   (`WRONG_SERIAL`).
 3. **Owner gate** - a verbal confirmation that the device owner is present and
    authorizes the procedure (recorded to the job ledger).
 4. **Unlock branch** - if the bootloader is already unlocked
@@ -157,6 +161,42 @@ successfully on ZY32HTHCBZ, documented in `moto-unlock-FRP-RUNBOOK.md`) is:
   even when unlocked.
 - payload-dumper-go / `go` / pip payload extraction is not reliably available
   - use recovery `adb sideload` instead.
+
+## Registering a new device (registry backfill)
+
+The registry is deliberately conservative. To authorize a new physical unit
+(or onboard a new model family), capture its identity first, then add it to
+`holifrp/models.yaml`.
+
+**Reading the device identity:**
+
+```bash
+# OS / booted Android
+adb getprop ro.product.device        # codename, e.g. bangkk
+adb shell getprop ro.build.product
+adb shell getprop ro.boot.product.hardware.sku   # variant, if present
+
+# Bootloader (fastboot) - identity + attestation fields
+fastboot getvar product              # product short name
+fastboot getvar serialno             # physical serial
+fastboot getvar securestate          # flashing_unlocked / locked
+fastboot getvar cid                  # 5-char CID
+fastboot getvar snapshot-update-status   # virtual-A/B pending state
+fastboot getvar version-bootloader   # bootloader family (aboot / uefi)
+```
+
+**Adding a unit already covered by a model entry:** append the serial to the
+top-level `registered_serials:` list in `models.yaml`. That unit then inherits
+the model's tier / CID / erase-list. Leaving a serial out means it is treated
+as `UNREGISTERED` and requires the explicit per-device confirmation.
+
+**Adding a new model:** add a `models:` entry with `codename`, `models`
+(handset model ids), `marketing`, `soc`, `cid`, `tier`, `boot`,
+`bootloader_family`, `layout`, `unlock_flow`, `regions`, and
+`erase_list_on_reflash`. Never guess these - read them from a real device via
+the commands above. Cross-flashing between codenames bricks the device, and
+downgrading below a published build triggers rollback-index failure, so a
+new-model entry must come from a device actually in hand.
 
 ## Project layout
 
