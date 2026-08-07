@@ -88,6 +88,42 @@ def test_probe_registered_accepts_matching_serial(
     assert snap.state is DeviceState.FASTBOOTD
 
 
+def test_probe_unregistered_when_serial_not_in_allowlist(
+    monkeypatch: pytest.MonkeyPatch, shim_root: Path
+) -> None:
+    make_shim(
+        shim_root,
+        "fastboot",
+        "#!/bin/sh\n"
+        'if [ "$1" = "devices" ]; then echo "SERIAL1 fastboot"; fi\n'
+        'if [ "$1" = "getvar" ]; then echo "(bootloader) product: bangkk"; fi\n',
+    )
+    make_shim(shim_root, "adb", "#!/bin/sh\nexit 0\n")
+    _on_path(monkeypatch, shim_root)
+    snap = DeviceProbe(registered_serials={"ZY32HTHCBZ"}).probe()
+    assert snap.state is DeviceState.UNREGISTERED
+    assert snap.serial == "SERIAL1"
+    assert snap  # UNREGISTERED stays truthy so the wizard's confirm path can proceed
+
+
+def test_probe_registered_serial_in_allowlist_accepted(
+    monkeypatch: pytest.MonkeyPatch, shim_root: Path
+) -> None:
+    make_shim(
+        shim_root,
+        "fastboot",
+        "#!/bin/sh\n"
+        'if [ "$1" = "devices" ]; then echo "ZY32HTHCBZ fastboot"; fi\n'
+        'if [ "$1" = "getvar" ]; then echo "(bootloader) product: bangkk"; fi\n',
+    )
+    make_shim(shim_root, "adb", "#!/bin/sh\nexit 0\n")
+    _on_path(monkeypatch, shim_root)
+    snap = DeviceProbe(registered_serials={"ZY32HTHCBZ"}).probe()
+    assert snap.state is DeviceState.FASTBOOT
+    assert snap.serial == "ZY32HTHCBZ"
+    assert snap
+
+
 def test_probe_os(monkeypatch: pytest.MonkeyPatch, shim_root: Path) -> None:
     make_shim(shim_root, "fastboot", "#!/bin/sh\nexit 0\n")
     make_shim(

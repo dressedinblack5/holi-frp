@@ -15,9 +15,10 @@ import subprocess
 from dataclasses import dataclass, field
 from enum import StrEnum
 
-# Registered target device: the specific unit the workflow is authorized for.
-# DeviceProbe hard-refuses to represent any other serial when ``registered_serial``
-# is configured; the wizard also double-checks it before printing destructive guidance.
+# Registered target unit: the reference serial the workflow was authorized for.
+# For a multi-device shop the *set* of registered serials is supplied per-probe
+# (typically by the registry); ``REGISTERED_SERIAL`` is kept as the hard fallback
+# used when calling code pins a single known-good unit (e.g. the CLI default).
 REGISTERED_SERIAL = "ZY32HTHCBZ"
 
 
@@ -33,7 +34,8 @@ class DeviceState(StrEnum):
     FASTBOOTD = "fastbootd"  # userspace fastboot for super/logical partitions
     AMBIGUOUS = "ambiguous"  # more than one device attached; must -s <serial>
     UNKNOWN = "unknown"  # offline / transitional
-    WRONG_SERIAL = "wrong_serial"  # attached serial != registered device; do not proceed
+    WRONG_SERIAL = "wrong_serial"  # attached serial fails a hard serial pin; do not proceed
+    UNREGISTERED = "unregistered"  # attached serial is not in the registered allowlist
 
     @property
     def label(self) -> str:
@@ -47,7 +49,8 @@ class DeviceState(StrEnum):
             DeviceState.FASTBOOTD: "Fastbootd (userspace fastboot)",
             DeviceState.AMBIGUOUS: "Multiple devices attached - require -s <serial>",
             DeviceState.UNKNOWN: "Unknown / transitional (offline)",
-            DeviceState.WRONG_SERIAL: "Attached serial != registered target (refusing to proceed)",
+            DeviceState.WRONG_SERIAL: "Attached serial != pinned serial (refusing to proceed)",
+            DeviceState.UNREGISTERED: "Attached serial not in this device profile's allowlist",
         }[self]
 
 
@@ -97,11 +100,13 @@ class DeviceProbe:
         fastboot: str = "fastboot",
         serial: str | None = None,
         registered_serial: str | None = None,
+        registered_serials: set[str] | None = None,
     ) -> None:
         self.adb = adb
         self.fastboot = fastboot
         self.serial = serial  # -s <serial>; None = single-device assumption
-        self.registered_serial = registered_serial  # refuse to proceed unless this serial matches
+        self.registered_serial = registered_serial  # hard pin: any other serial -> WRONG_SERIAL
+        self.registered_serials = registered_serials  # allowlist -> else UNREGISTERED
         self._adb_available = shutil.which(adb) is not None
         self._fb_available = shutil.which(fastboot) is not None
 
@@ -143,9 +148,23 @@ class DeviceProbe:
                 result.append((serial, state))
         return result
 
-    def _registered_ok(self, serial: str | None) -> bool:
-        """True if serial may proceed: no pin configured, or it matches the registered device."""
-        return self.registered_serial is None or serial == self.registered_serial
+    def _registration_state(self, serial: str | None) -> DeviceState | None:
+        """Classify a serial against the pin/allowlist policies.
+
+        Returns None when the serial is accepted, or a DeviceState override
+        that must be returned instead of the detected logical state:
+        ``WRONG_SERIAL`` when a hard pin is set and the serial differs,
+        ``UNREGISTERED`` when no pin is set but an allowlist excludes it.
+        """
+        if serial is None:
+            return None
+        if self.registered_serial is not None:
+            if serial == self.registered_serial:
+                return None
+            return DeviceState.WRONG_SERIAL
+        if self.registered_serials is not None and serial not in self.registered_serials:
+            return DeviceState.UNREGISTERED
+        return None
 
     def probe(self) -> DeviceSnapshot:
         """Probe the device and return its current logical state.
@@ -173,8 +192,9 @@ class DeviceProbe:
             serial = fb_list[0][0]
             fb_state = fb_list[0][1].lower()
             product = self.fb_product()
-            if not self._registered_ok(serial):
-                return DeviceSnapshot(DeviceState.WRONG_SERIAL, None, fb_state, serial, product)
+            override = self._registration_state(serial)
+            if override is not None:
+                return DeviceSnapshot(override, None, fb_state, serial, product)
             if fb_state == "fastbootd":
                 return DeviceSnapshot(DeviceState.FASTBOOTD, adb_state, fb_state, serial, product)
             return DeviceSnapshot(DeviceState.FASTBOOT, adb_state, fb_state, serial, product)
@@ -185,8 +205,9 @@ class DeviceProbe:
             adb_state = adb_list[0][1].lower()
             # Best-effort product id from adb (OS / some recovery states).
             product = self._adb_product(serial) if adb_state == "device" else None
-            if not self._registered_ok(serial):
-                return DeviceSnapshot(DeviceState.WRONG_SERIAL, adb_state, None, serial, product)
+            override = self._registration_state(serial)
+            if override is not None:
+                return DeviceSnapshot(override, adb_state, None, serial, product)
             if adb_state == "device":
                 state = DeviceState.OS
             elif adb_state == "unauthorized":

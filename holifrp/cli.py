@@ -10,7 +10,7 @@ import argparse
 from rich.console import Console
 
 from holifrp import __version__
-from holifrp.device import REGISTERED_SERIAL, DeviceProbe
+from holifrp.device import DeviceProbe
 from holifrp.registry import Registry
 from holifrp.wizard import Wizard
 
@@ -84,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     registry = Registry(path=args.models) if args.models else Registry()
-    probe = DeviceProbe(serial=args.serial, registered_serial=REGISTERED_SERIAL)
+    probe = DeviceProbe(serial=args.serial, registered_serials=registry.registered_serials)
     Wizard(probe=probe, registry=registry, print_fn=console.print).run()
     return 0
 

@@ -12,6 +12,13 @@
 # Unlockable CID set: 0x0000 0x0003 0x0007 0x0009 0x000B 0x000C 0x000D 0x000E 0x0014 0x0015 0x0032 0x00DE.
 # Ineligible CIDs (portal-locked) confirmed by research: 0x0033 = Cricket-style carrier lock, auto Tier-C decline.
 
+# Serial allowlist: the specific physical units the workflow is authorized for.
+# A serial NOT in this list is treated as UNREGISTERED (probe refuses, wizard
+# requires an explicit per-device confirmation before destructive guidance).
+# Leave as [] to require per-device confirmation for every unit (safe default).
+registered_serials:
+  - ZY32HTHCBZ
+
 UNLOCKABLE_CIDS:
   - 0x0000
   - 0x0003

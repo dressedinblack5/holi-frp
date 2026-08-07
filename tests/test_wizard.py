@@ -121,7 +121,7 @@ def test_full_tier1_happy_path(registry) -> None:
     prompts, printed = run_wizard(
         probe,
         registry,
-        ["y", *UNLOCK_FRAGMENTS, "", VALID_KEY, "", "", "stock"],
+        ["y", *UNLOCK_FRAGMENTS, "", VALID_KEY, "", "y", "", "", "stock"],
     )
     text = "\n".join(printed)
     assert "Model :" in text
@@ -142,7 +142,7 @@ def test_already_unlocked_skips_portal(registry) -> None:
     prompts, printed = run_wizard(
         probe,
         registry,
-        ["y", "", "lineage"],
+        ["y", "y", "", "", "lineage"],
     )
     text = "\n".join(printed)
     assert "Bootloader already unlocked" in text
@@ -244,3 +244,28 @@ def test_serial_gate_withholds_destructive_guidance() -> None:
     text = "\n".join(printed)
     assert "Not the registered device" in text
     assert "destructive guidance withheld" in text
+
+
+def test_unregistered_serial_aborts_without_confirmation() -> None:
+    """UNREGISTERED probe state blocks the run unless the technician confirms."""
+    snap = DeviceSnapshot(DeviceState.UNREGISTERED, None, "fastboot", "SERIAL1", "bangkk")
+    probe = FakeProbe(snap)
+    prompts, printed = run_wizard(probe, FakeRegistry(make_spec()), ["n"])
+    text = "\n".join(printed)
+    assert "Unregistered device serial" in text
+    assert "not in this device profile's allowlist" in text
+    assert "Aborted - unregistered device not confirmed" in text
+    assert not any("Step: reflash" in line for line in printed)
+    assert not any("Step: unlock data" in line for line in printed)
+    assert prompts.count("Proceed with this unregistered device anyway? [y/N] ") == 1
+
+
+def test_unregistered_serial_confirmed_proceeds() -> None:
+    """On explicit 'yes', an unregistered device proceeds, flagged in _confirm_target."""
+    unreg_snap = DeviceSnapshot(DeviceState.UNREGISTERED, None, "fastboot", "OTHERDEV", "bangkk")
+    probe = FakeProbe(unreg_snap, unlocked=True, snapshot_status="none")
+    prompts, printed = run_wizard(probe, FakeRegistry(make_spec()), ["y", "y", "y", "y", "y"])
+    text = "\n".join(printed)
+    assert "Proceed with this unregistered device anyway? [y/N] " in prompts
+    assert "This serial is unregistered but was explicitly confirmed" in text
+    assert "Step: reflash" in text
