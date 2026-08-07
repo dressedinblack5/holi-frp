@@ -1,6 +1,6 @@
 ---
 name: moto-frp
-description: Use when ANY Motorola FRP (Factory Reset Protection) bypass on a `bangkk`/XT2347-1 device — clean LineageOS flash, Magisk root, `frp` partition wipe, or GApps reinstall. Triggers: FRP, google frp, factory reset, unlock bootloader, fastboot, adb sideload, payload.bin, MindTheGapps, Magisk.
+description: Use when Motorola FRP (Factory Reset Protection) bypass is needed on the `bangkk`/XT2347-1 device (the project's verified reference device) — clean LineageOS flash, Magisk root, `frp` partition wipe, or GApps reinstall. Triggers: FRP, google frp, factory reset, unlock bootloader, fastboot, adb sideload, payload.bin, MindTheGapps, Magisk.
 ---
 
 # Motorola FRP Bypass (bangkk / XT2347-1) — verified workflow
@@ -30,7 +30,8 @@ adb reboot recovery
 # device: Apply update from ADB → wait "Now send the package..."
 adb devices                 # expect: ZY32HTHCBZ  sideload
 adb sideload lineage/lineage-23.2-20260731-nightly-bangkk-signed.zip
-# device: wait full apply → Factory reset → Reboot system now
+# device: wait full apply → confirm on-screen SUCCESS before factory reset
+#   → Factory reset → Reboot system now
 ```
 
 ### B. Root with Magisk
@@ -45,6 +46,9 @@ fastboot flash boot /tmp/magisk_patched.img      # Sending/Writing boot_a OKAY
 fastboot reboot
 adb shell 'su -c id'      # expect uid=0(root) context=u:r:magisk:s0
 ```
+- NOTE — verified boot: bangkk booted fine with the patched boot (no vbmeta flag
+  needed on this device); on OTHER devices enforcing AVB, `fastboot flash vbmeta
+  --disable-verity --disable-verification vbmeta.img` may be required first.
 
 ### C. Wipe the FRP partition (block-level, needs root)
 ```

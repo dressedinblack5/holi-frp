@@ -1,5 +1,5 @@
 ---
-description: Motorola FRP bypass workflow on bangkk/XT2347-1 — flash clean LineageOS, Magisk root, wipe frp partition, optional MindTheGapps. Delegates to holi-agent. $ARGUMENTS=stage (flash|root|wipe|gapps|full) optional.
+description: Motorola bootloader-unlock + FRP-bypass workflow (reference device bangkk/XT2347-1) — diagnose state, flash clean LineageOS, Magisk root, wipe frp partition, optional MindTheGapps. Delegates to holi-agent. $ARGUMENTS=stage (flash|root|wipe|gapps|full) optional.
 agent: holi-agent
 ---
 
@@ -21,11 +21,18 @@ $ARGUMENTS shares the target stage (default "full"):
 - `gapps` : vendor the MindTheGapps-16.0.0-arm64 via recovery sideload
 
 CRITICAL RULES:
-1. Never run `fastboot update` or `fastboot erase frp` — both are dead-ends
+1. AT SESSION START, diagnose device state first — `fastboot getvar securestate` +
+   `is-userspace` (locked vs unlocked; fastboot vs fastbootd). bangkk is already
+   unlocked → skip the portal `oem unlock`; dynamic-partition ops go in fastbootd.
+2. Never run `fastboot update` or `fastboot erase frp` — both are dead-ends
    (documented in the runbook).
-2. Verify the device serial matches ZY32HTHCBZ before destructive commands.
-3. Flash/wipe are irreversible — confirm each destructive step with the user first.
-4. If `adb root` reports "ADB Root access is disabled", instruct the user to enable
+3. Verify the device serial matches the target (`fastboot getvar serialno`) before
+   destructive commands — for bangkk expect ZY32HTHCBZ (see holifrp/device.py
+   REGISTERED_SERIAL). If it differs, STOP and report.
+4. Flash/wipe are irreversible — confirm each destructive step with the user first.
+5. If `adb root` reports "ADB Root access is disabled", instruct the user to enable
    Settings → Developer options → Root access → ADB, then retry.
-5. After each phase, verify state (adb shell getprop / su -c id / byte check) before
-   proceeding.
+6. After each phase, verify state (adb shell getprop / su -c id / byte check) before
+   proceeding; after a sideload, confirm the on-screen apply SUCCEEDED before reset.
+7. When a step is newly validated, propose updating `moto-unlock-FRP-RUNBOOK.md` and
+   the `moto-frp` skill before finishing (don't edit silently).
