@@ -15,11 +15,6 @@ import subprocess
 from dataclasses import dataclass, field
 from enum import StrEnum
 
-# Motorola PCS USB identifiers (bangkk and the SM6375 'holi' family).
-VID_MOTOROLA = 0x22B8
-PID_FASTBOOT = 0x2E80  # AP fastboot / bootloader mode
-PID_OS = 0x2E82  # booted OS (adb over USB)
-
 # Registered target device: the specific unit the workflow is authorized for.
 # DeviceProbe hard-refuses to represent any other serial when ``registered_serial``
 # is configured; the wizard also double-checks it before printing destructive guidance.

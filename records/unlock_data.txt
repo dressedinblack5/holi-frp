@@ -177,3 +177,63 @@
     rollback_index: null
   unlock_key: null
   snapshot_update_status: none
+- timestamp: '2026-08-07T18:30:32.584108Z'
+  owner_confirmed: true
+  device:
+    serial: ZY32HTHCBZ
+    product: bangkk
+    state: fastboot
+    cid: TEST_CID_12345
+    rollback_index: null
+  unlock_key: ABCDEFGHIJ0123456789
+  snapshot_update_status: none
+- timestamp: '2026-08-07T18:30:32.605703Z'
+  owner_confirmed: true
+  device:
+    serial: ZY32HTHCBZ
+    product: bangkk
+    state: fastboot
+    cid: TEST_CID_12345
+    rollback_index: null
+  unlock_key: null
+  snapshot_update_status: none
+- timestamp: '2026-08-07T18:30:53.252826Z'
+  owner_confirmed: true
+  device:
+    serial: ZY32HTHCBZ
+    product: bangkk
+    state: fastboot
+    cid: TEST_CID_12345
+    rollback_index: null
+  unlock_key: ABCDEFGHIJ0123456789
+  snapshot_update_status: none
+- timestamp: '2026-08-07T18:30:53.276437Z'
+  owner_confirmed: true
+  device:
+    serial: ZY32HTHCBZ
+    product: bangkk
+    state: fastboot
+    cid: TEST_CID_12345
+    rollback_index: null
+  unlock_key: null
+  snapshot_update_status: none
+- timestamp: '2026-08-07T18:31:02.004995Z'
+  owner_confirmed: true
+  device:
+    serial: ZY32HTHCBZ
+    product: bangkk
+    state: fastboot
+    cid: TEST_CID_12345
+    rollback_index: null
+  unlock_key: ABCDEFGHIJ0123456789
+  snapshot_update_status: none
+- timestamp: '2026-08-07T18:31:02.030524Z'
+  owner_confirmed: true
+  device:
+    serial: ZY32HTHCBZ
+    product: bangkk
+    state: fastboot
+    cid: TEST_CID_12345
+    rollback_index: null
+  unlock_key: null
+  snapshot_update_status: none
