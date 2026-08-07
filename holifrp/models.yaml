@@ -1,0 +1,754 @@
+# moto-fix model registry
+# Generated from records/COVERAGE.md (Aug 2026). Tier decides which workflow applies.
+# tier 1 = full bangkk workflow (UEFI virtual-A/B, unlockable CID, portal unlock).
+# tier 2 = legacy aboot non-virtual A/B: stock-reflash FRP-clear only (different SOP).
+# tier 3 = not serviceable by this flow (2013-2019 age-gated / portal-removed).
+# tier 4 = trap: looks unlockable but is NOT (MTK/Unisoc/US-carrier CID); auto Tier C decline.
+#
+# Guardrails (enforced by tool):
+#   - NEVER cross-flash between codenames (bricks).
+#   - NEVER downgrade below published build (rollback indexes brick).
+#   - Check `getvar snapshot-update-status` on virtual-A/B before erasing userdata.
+# Unlockable CID set: 0x0000 0x0003 0x0007 0x0009 0x000B 0x000C 0x000D 0x000E 0x0014 0x0015 0x0032 0x00DE.
+# Ineligible CIDs (portal-locked) confirmed by research: 0x0033 = Cricket-style carrier lock, auto Tier-C decline.
+
+UNLOCKABLE_CIDS:
+  - 0x0000
+  - 0x0003
+  - 0x0007
+  - 0x0009
+  - 0x000B
+  - 0x000C
+  - 0x000D
+  - 0x000E
+  - 0x0014
+  - 0x0015
+  - 0x0032
+  - 0x00DE
+
+tiers:
+  1:
+    description: "Full fit - UEFI virtual A/B, unlockable CID, exact bangkk workflow"
+    serviceable: true
+  2:
+    description: "Partial - legacy aboot non-virtual A/B; stock-reflash FRP-clear only (different SOP)"
+    serviceable: true
+    stock_only: true
+  3:
+    description: "Not serviceable by this flow (2013-2019 age-gated / portal-removed)"
+    serviceable: false
+  4:
+    description: "Trap - looks unlockable but NOT (MTK/Unisoc/US-carrier CID); auto Tier C decline"
+    serviceable: false
+
+models:
+  # ---------------- TIER 1 ----------------
+  bangkk:
+    tier: 1
+    codenames: [bangkk, bangkka]
+    models: [XT2347-1, XT2347-2]
+    marketing: "Moto G84 5G"
+    soc: "SM6375"
+    family: holi
+    cid: 0x0032
+    layout: virtual_a_b
+    bootloader_family: uefi
+    unlock_flow: motorola_portal_email
+    region_fw_url_prefix: https://mirrors.lolinet.com/firmware/lenomola/2023/bangkk/official/
+    regions: [RETUS, RETEU, RETBR, RETAR, RETAPAC, OPENLA, OPENUS, EMTEA03, TMOUS, AMXTAR]
+    erase_list_on_reflash: [carrier, userdata, metadata, ddr]
+    rollback_index: 5
+
+  fogos:
+    tier: 1
+    codenames: [fogos, fogos_b, fogos_db, fogos_tm, fogos_rt, fogos_at]
+    models: []
+    marketing: "Moto G34 5G / G45 5G"
+    soc: "SM6375"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    erase_list_on_reflash: [carrier, userdata, metadata, ddr]
+    rollback_index: 4
+
+  fogo:
+    tier: 1
+    codenames: [fogo]
+    models: [XT2347-8]
+    marketing: "Moto G 5G 2024"
+    soc: "SM6375"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    erase_list_on_reflash: [carrier, userdata, metadata, ddr]
+    rollback_index: 4
+
+  rhodep:
+    tier: 1
+    codenames: [rhodep, rhodep_umts, rhodep_b]
+    models: ["XT2251-1"]
+    marketing: "Moto G82 5G"
+    soc: "SM6375"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    erase_list_on_reflash: [carrier, userdata, metadata, ddr]
+    rollback_index: 4
+
+  miami:
+    tier: 1
+    codenames: [miami]
+    models: ["XT2203-1"]
+    marketing: "Moto Edge 30 Neo"
+    soc: "SM6375"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    erase_list_on_reflash: [carrier, userdata, metadata, ddr]
+    rollback_index: 4
+
+  milanf:
+    tier: 1
+    codenames: [milanf, milanf_umts, milanf_q]
+    models: ["XT2213-1"]
+    marketing: "Moto G Stylus 5G 2022"
+    soc: "SM6375"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    erase_list_on_reflash: [carrier, userdata, metadata, ddr]
+    rollback_index: 4
+
+  denver:
+    tier: 1
+    codenames: [denver, ossaka, denver_in, ossaka_in]
+    models: ["XT2075"]
+    marketing: "Moto G Stylus 5G 2021"
+    soc: "SM4350"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 3
+
+  ibiza:
+    tier: 1
+    codenames: [ibiza, ibiza_in, ibiza_eea, ibiza_la_xt, ibiza_ap]
+    models: []
+    marketing: "Moto G50"
+    soc: "SM4350"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 3
+
+  cancunf:
+    tier: 1
+    codenames: [cancunf, cancunf_umts]
+    models: ["XT2343-1"]
+    marketing: "Moto G54 5G"
+    soc: "SM6375"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 4
+
+  corfur:
+    tier: 1
+    codenames: [corfur, corfur_la, corfur_la_st, corfur_in, corfur_ds]
+    models: ["XT2137-2"]
+    marketing: "Moto G71 5G"
+    soc: "SM6375"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 3
+
+  rhodei:
+    tier: 1
+    codenames: [rhodei]
+    models: ["XT2233-7"]
+    marketing: "Moto G62 5G"
+    soc: "SM6375"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 3
+
+  penang:
+    tier: 1
+    codenames: [penang, penang_la, penang_in, penang_prc]
+    models: []
+    marketing: "Moto G53"
+    soc: "SM4350"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 3
+
+  devon:
+    tier: 1
+    codenames: [devon, devon_nin, devon_ntm]
+    models: ["XT2201-2", "XT2201-1"]
+    marketing: "Moto G32"
+    soc: "SM6225"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 3
+
+  hawao:
+    tier: 1
+    codenames: [hawao]
+    models: ["XT2233-2"]
+    marketing: "Moto G42"
+    soc: "SM6225"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 3
+
+  rhode:
+    tier: 1
+    codenames: [rhode, rhode_in, rhode_la, rhode_eea, rhode_nt, rhode_rt]
+    models: []
+    marketing: "Moto G52"
+    soc: "SM6225"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 3
+
+  berlna:
+    tier: 1
+    codenames: [berlna]
+    models: ["XT2125-4"]
+    marketing: "Edge 2021"
+    soc: "SM7325"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 3
+
+  dubai:
+    tier: 1
+    codenames: [dubai, dubai_nt]
+    models: ["XT2203-2"]
+    marketing: "Edge 30"
+    soc: "SM7325"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 4
+
+  genevn:
+    tier: 1
+    codenames: [genevn]
+    models: []
+    marketing: "G Stylus 5G 2023"
+    soc: "SM6450"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 4
+
+  avatrn:
+    tier: 1
+    codenames: [avatrn]
+    models: []
+    marketing: "Edge 2024"
+    soc: "SM7435"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 5
+
+  nio:
+    tier: 1
+    codenames: [nio]
+    models: ["XT2137-1"]
+    marketing: "Edge S / G100"
+    soc: "SM8250"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 3
+
+  xpeng:
+    tier: 1
+    codenames: [xpeng]
+    models: ["XT2213-2"]
+    marketing: "Moto G200"
+    soc: "SM8350"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 4
+
+  tundra:
+    tier: 1
+    codenames: [tundra, tundra_eea, tundra_la]
+    models: []
+    marketing: "Edge 30 Fusion"
+    soc: "SM8350"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 4
+
+  eqs:
+    tier: 1
+    codenames: [eqs, eqs_eea, eqs_la, eqs_tmo]
+    models: []
+    marketing: "Edge 30 Ultra"
+    soc: "SM8475"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 4
+
+  bronco:
+    tier: 1
+    codenames: [bronco]
+    models: ["ThinkPhone"]
+    marketing: "ThinkPhone"
+    soc: "SM8475"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 4
+
+  rtwo:
+    tier: 1
+    codenames: [rtwo]
+    models: ["XT2301-5"]
+    marketing: "Edge 40 Pro"
+    soc: "SM8550"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 5
+
+  # ---------------- TIER 1 (added Aug 2026, from Motorola enumeration research) ----------------
+  berlin:
+    tier: 1
+    codenames: [berlin]
+    models: ["XT2143-1"]
+    marketing: "Edge 20"
+    soc: "SM7325"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 3
+
+  pstar:
+    tier: 1
+    codenames: [pstar]
+    models: ["XT2153-1"]
+    marketing: "Edge 20 Pro"
+    soc: "SM8250"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 3
+
+  hiphi:
+    tier: 1
+    codenames: [hiphi]
+    models: ["XT2201-1", "XT2201-3"]
+    marketing: "Edge 30 Pro / Edge+ 2022"
+    soc: "SM8450"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    note: "retail only - XT2201-4 Verizon UW is carrier-locked"
+    rollback_index: 4
+
+  austin:
+    tier: 1
+    codenames: [austin]
+    models: ["XT2213-1", "XT2213-2", "XT2213-3"]
+    marketing: "Moto G 5G 2022"
+    soc: "SM7225"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 3
+
+  pnangn:
+    tier: 1
+    codenames: [pnangn]
+    models: ["XT2313-1", "XT2313-2"]
+    marketing: "Moto G 5G 2023"
+    soc: "SM4350"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    note: "retail only - Cricket SKU is carrier-locked"
+    rollback_index: 4
+
+  boston:
+    tier: 1
+    codenames: [boston]
+    models: ["XT2419-1", "XT2419-2"]
+    marketing: "Moto G Stylus 5G 2024"
+    soc: "SM6450"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 5
+
+  malmo:
+    tier: 1
+    codenames: [malmo]
+    models: ["XT2427-1", "XT2427-2"]
+    marketing: "Moto G85 5G"
+    soc: "SM6375"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 5
+
+  paros:
+    tier: 1
+    codenames: [paros]
+    models: ["XT2437-1", "XT2437-2", "XT2437-3"]
+    marketing: "Moto G75 5G"
+    soc: "SM6475"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 5
+
+  eqe:
+    tier: 1
+    codenames: [eqe]
+    models: ["XT2403-1", "XT2403-2"]
+    marketing: "Edge 50 Pro"
+    soc: "SM7550"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 5
+
+  ctwo:
+    tier: 1
+    codenames: [ctwo]
+    models: ["XT2401-1", "XT2401-2"]
+    marketing: "Edge 50 Ultra / X50 Ultra CN"
+    soc: "SM8635"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 5
+
+  cusco:
+    tier: 1
+    codenames: [cusco, cuscoi]
+    models: ["XT2429-1", "XT2429-2", "XT2429-4"]
+    marketing: "Edge 50 Fusion"
+    soc: "SM7435"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 5
+
+  tank:
+    tier: 1
+    codenames: [tank]
+    models: ["XT2407-1", "XT2407-2", "XT2407-3"]
+    marketing: "Edge 50"
+    soc: "SM7450"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 5
+
+  lynkco:
+    tier: 1
+    codenames: [lynkco]
+    models: ["XT2323-1", "XT2323-2", "XT2323-3"]
+    marketing: "Razr 40 / razr 2023"
+    soc: "SM7450"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 4
+
+  zeekr:
+    tier: 1
+    codenames: [zeekr]
+    models: ["XT2321-1", "XT2321-2"]
+    marketing: "Razr 40 Ultra / razr+ 2023"
+    soc: "SM8475"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    rollback_index: 4
+
+  arcfox:
+    tier: 1
+    codenames: [arcfox]
+    models: ["XT2451-1", "XT2451-2", "XT2451-4"]
+    marketing: "Razr 50 Ultra / razr+ 2024"
+    soc: "SM8635"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    note: "7-day unlock wait applies"
+    rollback_index: 5
+
+  # --- conditional Tier-1 (verify via portal before full service; not independently confirmed) ---
+  cypfq:
+    tier: 1
+    codenames: [cypfq]
+    models: ["XT2171-1"]
+    marketing: "Moto G51 5G"
+    soc: "SM4350"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    note: "conditional - China-Mobile SKU locked; verify portal before service"
+    rollback_index: 3
+
+  mona:
+    tier: 1
+    codenames: [mona]
+    models: ["XT2517-1"]
+    marketing: "Moto G Stylus 5G 2025"
+    soc: "SM6475"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    note: "conditional - unlock NOT independently confirmed; verify before service"
+    rollback_index: 5
+
+  devonn_us:
+    tier: 2
+    codenames: [devonn_us]
+    models: ["XT2311-1"]
+    marketing: "Moto G Power 5G 2023 (US)"
+    soc: "SM6450"
+    boot: legacy_aboot
+    unlock_flow: motorola_portal_email
+    note: "conditional - US-only Qualcomm variant; global devonn is MTK trap"
+    rollback_index: 4
+
+  hanoip:
+    tier: 2
+    codenames: [hanoip]
+    models: ["XT2135-1", "XT2147-1"]
+    marketing: "Moto G60 / G40 Fusion"
+    soc: "SM7325"
+    boot: legacy_aboot
+    unlock_flow: motorola_portal_email
+    note: "conditional - older A11, likely legacy A/B; verify before service"
+    rollback_index: 3
+
+  oneli:
+    tier: 1
+    codenames: [oneli]
+    models: ["XT2251-1"]
+    marketing: "Razr 2022"
+    soc: "SM8475"
+    boot: virtual_a_b
+    unlock_flow: motorola_portal_email
+    note: "conditional - never US-retail, unlock unverified"
+    rollback_index: 4
+
+  # ---------------- TIER 2 (stock-reflash only, legacy aboot) ----------------
+  guamp:
+    tier: 2
+    codenames: [guamp, guamp_in, guamp_eea, guamp_la]
+    marketing: "Moto G9 Play"
+    soc: "SM6115"
+    boot: legacy_aboot
+    unlock_flow: motorola_portal_email
+    rollback_index: 2
+
+  cebu:
+    tier: 2
+    codenames: [cebu, cebu_eea, cebu_la, cebu_xt]
+    marketing: "Moto G9 Power"
+    soc: "SM6115"
+    boot: legacy_aboot
+    unlock_flow: motorola_portal_email
+    rollback_index: 2
+
+  borneo:
+    tier: 2
+    codenames: [borneo, borneof]
+    marketing: "Moto G Power 2021"
+    soc: "SM6115"
+    boot: legacy_aboot
+    unlock_flow: motorola_portal_email
+    rollback_index: 2
+
+  capri:
+    tier: 2
+    codenames: [capri, capri_eea, capri_la, capri2]
+    marketing: "Moto G10"
+    soc: "SM6115"
+    boot: legacy_aboot
+    unlock_flow: motorola_portal_email
+    rollback_index: 2
+
+  caprip:
+    tier: 2
+    codenames: [caprip]
+    marketing: "Moto G30"
+    soc: "SM6115"
+    boot: legacy_aboot
+    unlock_flow: motorola_portal_email
+    rollback_index: 2
+
+  guam:
+    tier: 2
+    codenames: [guam, guamp_2]
+    marketing: "Moto E7 Plus"
+    soc: "SM4250"
+    boot: legacy_aboot
+    unlock_flow: motorola_portal_email
+    rollback_index: 2
+
+  kiev:
+    tier: 2
+    codenames: [kiev, kiev_eea, kiev_la, kiev_na, kiev_an]
+    marketing: "Moto G 5G / One 5G Ace"
+    soc: "SM7225"
+    boot: legacy_aboot
+    unlock_flow: motorola_portal_email
+    rollback_index: 3
+
+  nairo:
+    tier: 2
+    codenames: [nairo, nairo_eea, nairo_la, nairo_u1, nairo_u2]
+    marketing: "Moto G 5G Plus / One 5G"
+    soc: "SM7250"
+    boot: legacy_aboot
+    unlock_flow: motorola_portal_email
+    rollback_index: 3
+
+  # ---------------- TIER 3 (not serviceable) ----------------
+  defy:
+    tier: 3
+    codenames: [defy, lamu, victoria]
+    marketing: "Moto Defy (2021)"
+    note: "MTK - not unlockable"
+  edge2019:
+    tier: 3
+    codenames: [edge2019]
+    marketing: "Edge 2019"
+  motog6:
+    tier: 3
+    codenames: [aljeter, evert]
+    marketing: "Moto G6 / G6 Plus"
+  motog7:
+    tier: 3
+    codenames: [river, lake]
+    marketing: "G7 / G7 Power"
+  motox:
+    tier: 3
+    codenames: [potter, clark, kinzie]
+    marketing: "Moto X / X4"
+  dizmo:
+    tier: 3
+    codenames: [dizmo]
+    marketing: "One Action"
+  troika:
+    tier: 3
+    codenames: [troika]
+    marketing: "One Vision"
+  nash:
+    tier: 3
+    codenames: [nash, majd]
+    marketing: "Moto Z (2016)/Z2 Force"
+  alias:
+    tier: 3
+    codenames: [ali, puma]
+    marketing: "Moto Z3 / Z2 Play"
+  weirdo:
+    tier: 3
+    codenames: [weirdo]
+    marketing: "One Power"
+  rav:
+    tier: 3
+    codenames: [rav, ferrari]
+    marketing: "Z5 / Edge Plus"
+
+  # ---------------- TIER 4 (traps - auto Tier C decline) ----------------
+  g15:
+    tier: 4
+    codenames: [lamu, lamu_umts]
+    marketing: "Moto G15 / G15 Power / G05"
+    note: MTK Helio G81 - has official Lineage but NOT unlockable (trap)
+  g13:
+    tier: 4
+    codenames: [cancun2]
+    marketing: "Moto G13"
+    note: Unisoc - never unlockable
+  g23:
+    tier: 4
+    codenames: [hayan]
+    marketing: "Moto G23"
+    note: Unisoc - never unlockable
+  g24:
+    tier: 4
+    codenames: [fogos_non-unicode(name)]
+    marketing: "Moto G24 / G24 Power"
+    note: Unisoc - never unlockable
+  e13:
+    tier: 4
+    codenames: [e13]
+    marketing: "Moto E13"
+    note: Unisoc - never unlockable
+  g22:
+    tier: 4
+    codenames: [jincheng]
+    marketing: "Moto G22"
+    note: MTK ODM - not unlockable
+  g6_plus:
+    tier: 4
+    codenames: [below]
+    marketing: "Moto G7 Power"
+    note: MTK ODM - not unlockable
+
+  # ---------------- TIER 4 (added Aug 2026, from Motorola enumeration research) ----------------
+  devonf:
+    tier: 4
+    codenames: [devonf]
+    marketing: "Moto G73"
+    note: "MTK Dimensity 930 - not unlockable"
+  cancunn:
+    tier: 4
+    codenames: [cancunn]
+    marketing: "Moto G Power 5G 2024"
+    note: "MTK Dimensity 7020 - not unlockable"
+  devonn_global:
+    tier: 4
+    codenames: [devon_global]
+    marketing: "Moto G Power 5G 2023 (global)"
+    note: "MTK Dimensity 930 - not unlockable"
+  aion:
+    tier: 4
+    codenames: [aion]
+    marketing: "Edge 2023"
+    note: "MTK Dimensity 7030 - not unlockable"
+  vienna:
+    tier: 4
+    codenames: [vienna]
+    marketing: "Edge 50 Neo / ThinkPhone 25"
+    note: "MTK Dimensity 7300 - not unlockable"
+  scout:
+    tier: 4
+    codenames: [scout]
+    marketing: "Edge 60 / Edge 60 Fusion"
+    note: "MTK Dimensity 7300/7400 - not unlockable"
+  cybert:
+    tier: 4
+    codenames: [cybert]
+    marketing: "Edge 60 Pro"
+    note: "MTK Dimensity 8350 - not unlockable"
+  kansas:
+    tier: 4
+    codenames: [kansas]
+    marketing: "Moto G 5G 2025"
+    note: "MTK Dimensity 6300 - not unlockable"
+  vegas:
+    tier: 4
+    codenames: [vegas]
+    marketing: "Moto G Power 2025"
+    note: "MTK Dimensity 6300 - not unlockable"
+  manila:
+    tier: 4
+    codenames: [manila]
+    marketing: "Moto G35 5G"
+    note: "Unisoc T760 - not unlockable"
+  kyoto:
+    tier: 4
+    codenames: [kyoto]
+    marketing: "Edge 20 Lite / Fusion"
+    note: "MTK Dimensity 720 - not unlockable"
+  tesla:
+    tier: 4
+    codenames: [tesla]
+    marketing: "Edge 2022"
+    note: "MTK Dimensity 1050 - not unlockable"
+  lyriq:
+    tier: 4
+    codenames: [lyriq]
+    marketing: "Edge 40"
+    note: "MTK Dimensity 8020 - not unlockable"
+  manaus:
+    tier: 4
+    codenames: [manaus]
+    marketing: "Edge 40 Neo"
+    note: "MTK Dimensity 7030 - not unlockable"
+  aito:
+    tier: 4
+    codenames: [aito]
+    marketing: "Razr 50"
+    note: "MTK Dimensity 7300X - not unlockable"
+  aito25:
+    tier: 4
+    codenames: [aito25]
+    marketing: "Razr 60"
+    note: "MTK Dimensity 7400X - not unlockable"
