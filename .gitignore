@@ -19,4 +19,7 @@ venv/
 # Build
 dist/
 build/
-*.bak.codegraph/
+*.bak
+
+# Runtime probe-log (appends each run) — never commit
+records/unlock_data.txt
