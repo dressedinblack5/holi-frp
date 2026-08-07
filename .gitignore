@@ -1,0 +1,22 @@
+# Binary firmware / ROM artifacts (14 GB) — never commit
+firmware/
+lineage/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Caches / tooling
+.pytest_cache/
+.ruff_cache/
+.codegraph/
+.omo/
+.playwright-mcp/
+
+# Build
+dist/
+build/
+*.bak.codegraph/
