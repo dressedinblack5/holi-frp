@@ -236,16 +236,25 @@ class WizardWorker(QThread):
 
 
 class SerialScanner(QThread):
-    """Collects attached adb/fastboot serials off the GUI thread."""
+    """Collects attached adb/fastboot serials off the GUI thread.
+
+    Uses the registry serial-allowlist so the combo can visually distinguish
+    registered units from unregistered ones.
+    """
 
     found = Signal(list)
+
+    def __init__(self, registry: Registry, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._registry = registry
 
     def run(self) -> None:
         probe = DeviceProbe()
         serials = sorted(
             {s for s, _ in probe.fastboot_devices()} | {s for s, _ in probe.adb_devices()}
         )
-        self.found.emit(serials)
+        registered = self._registry.registered_serials
+        self.found.emit([s if s in registered else f"{s} (unregistered)" for s in serials])
 
 
 class CommandRunner(QObject):
@@ -296,6 +305,7 @@ class MainWindow(QMainWindow):
         self._worker: WizardWorker | None = None
         self._runner: CommandRunner | None = None
         self._scanner: SerialScanner | None = None
+        self._registry = Registry()
         self._awaiting_prompt = False
         self._job_running = False
         self._command_running = False
@@ -401,7 +411,7 @@ class MainWindow(QMainWindow):
     def _refresh_serials(self) -> None:
         if self._scanner is not None and self._scanner.isRunning():
             return
-        self._scanner = SerialScanner(self)
+        self._scanner = SerialScanner(self._registry, self)
         self._scanner.found.connect(self._on_serials)
         self._scanner.start()
 
@@ -415,20 +425,35 @@ class MainWindow(QMainWindow):
             self._serial_combo.setCurrentText(current)
         if len(serials) > 1 and not current:
             self._append("[yellow]Multiple devices detected - select one in the toolbar.[/yellow]")
+        for serial in serials:
+            if serial.endswith(" (unregistered)"):
+                self._append(f"[red]{serial} - not in the registered device set.[/red]")
 
     def _selected_serial(self) -> str | None:
         serial = self._serial_combo.currentText().strip()
+        if serial.endswith(" (unregistered)"):
+            serial = serial[: -len(" (unregistered)")]
         return serial or None
 
     # -- wizard job -----------------------------------------------------------
     def _start_job(self) -> None:
         if self._job_running:
             return
+        serial = self._selected_serial()
+        if serial and serial not in self._registry.registered_serials:
+            self._append(f"[red]Serial {serial} is not a registered device.[/red]")
+            if not self._confirm_unregistered(serial):
+                self._append(
+                    "[yellow]Start cancelled - unregistered device not confirmed.[/yellow]"
+                )
+                return
         self._console.clear()
         self._reset_status_labels()
         bridge = PromptBridge()
-        probe = DeviceProbe(serial=self._selected_serial())
-        registry = Registry()
+        probe = DeviceProbe(
+            serial=serial, registered_serials=self._registry.registered_serials
+        )
+        registry = self._registry
         worker = WizardWorker(probe, registry, bridge, self)
         worker.output.connect(self._on_output)
         worker.promptRequested.connect(self._on_prompt_requested)
@@ -703,6 +728,19 @@ class MainWindow(QMainWindow):
         box.setText(f"'{command}' can permanently damage the device.")
         box.setInformativeText(
             "This can erase IMEI/identity or trip anti-rollback and brick the device. Continue?"
+        )
+        box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+        box.setDefaultButton(QMessageBox.No)
+        return box.exec() == QMessageBox.Yes
+
+    def _confirm_unregistered(self, serial: str) -> bool:
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Warning)
+        box.setWindowTitle("Unregistered device")
+        box.setText(f"Serial '{serial}' is not in the registered device set.")
+        box.setInformativeText(
+            "Proceeding treats this unit as a per-device job, subject to "
+            "explicit confirmation inside the wizard. Continue?"
         )
         box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
         box.setDefaultButton(QMessageBox.No)

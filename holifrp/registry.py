@@ -91,6 +91,9 @@ class Registry:
         self.unlockable_cids: list[str] = [
             self._cid_str(c) for c in (data.get("UNLOCKABLE_CIDS", UNLOCKABLE_CIDS) or [])
         ]
+        self.registered_serials: set[str] = {
+            str(s).strip() for s in (data.get("registered_serials", []) or [])
+        }
         self.tiers: dict[str, Any] = data.get("tiers", {}) or {}
         self.models: dict[str, ModelSpec] = {
             codename: ModelSpec.from_dict(codename, d)
@@ -137,3 +140,7 @@ class Registry:
 
     def serviceable(self, spec: ModelSpec | None) -> bool:
         return spec is not None and spec.tier in (1, 2)
+
+    def serial_registered(self, serial: str) -> bool:
+        """True if the given serial is on the registered-unit allowlist."""
+        return serial in self.registered_serials

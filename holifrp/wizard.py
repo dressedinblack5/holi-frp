@@ -77,6 +77,7 @@ class Wizard:
         self.registry = registry
         self.prompt = prompt
         self.print = print_fn
+        self._unregistered_confirmed = False
         self._ledger: list[dict] = self._load_ledger()
 
     # -- ledger helpers ---------------------------------------------------------
@@ -113,10 +114,26 @@ class Wizard:
         if snap.state is DeviceState.WRONG_SERIAL:
             self.print(
                 "[red]Wrong device attached.[/red] "
-                f"Found serial '{snap.serial}', expected registered serial "
+                f"Found serial '{snap.serial}', expected pinned serial "
                 f"'{REGISTERED_SERIAL}'. Connect the registered device and re-run."
             )
             return
+        if snap.state is DeviceState.UNREGISTERED:
+            self.print(
+                "[yellow]Unregistered device serial.[/yellow] "
+                f"Serial '{snap.serial}' is not in this device profile's allowlist."
+            )
+            self.print(
+                "Refusing to print destructive guidance unless you explicitly "
+                "confirm this specific unit is authorized for service."
+            )
+            ans = self.prompt(
+                "Proceed with this unregistered device anyway? [y/N] "
+            )
+            if ans.strip().lower() not in {"y", "yes"}:
+                self.print("[red]Aborted - unregistered device not confirmed.[/red]")
+                return
+            self._unregistered_confirmed = True
         if not snap:
             self.print(
                 "[red]No Motorola device detected.[/red] Connect it and re-run `holi-frp start`."
@@ -135,6 +152,8 @@ class Wizard:
         if unlock_required:
             self._key(snap)
         self._confirm_unlocked(snap)
+        if not self._confirm_target(snap, spec):
+            return
         self._reflash(snap, spec)
         self._verify()
 
@@ -418,12 +437,38 @@ class Wizard:
             raise SystemExit(1)
         return fw_dir
 
+    def _confirm_target(self, snap: DeviceSnapshot, spec: ModelSpec) -> bool:
+        """Require an explicit confirm naming the exact device before destructive output.
+
+        Prints the serial / product / tier so the technician confirms they are
+        operating the intended unit. Returns False (abort) if not confirmed.
+        An UNREGISTERED serial always needs the explicit per-device confirmation
+        captured earlier in ``run`` (``_unregistered_confirmed``).
+        """
+        self.print("\n[bold]Confirm target device[/bold]")
+        self.print(f"Serial : {snap.serial}")
+        self.print(f"Product: {snap.product or '(unknown)'}")
+        self.print(f"Model  : {spec.marketing or spec.codename} ({', '.join(spec.models)})")
+        self.print(f"Tier   : {spec.tier_label}")
+        if snap.serial and self._unregistered_confirmed:
+            self.print("[yellow]This serial is unregistered but was explicitly confirmed.[/yellow]")
+        ans = self.prompt("Proceed to flash/wipe guidance for THIS device? [y/N] ")
+        if ans.strip().lower() not in {"y", "yes"}:
+            self.print("[red]Target device not confirmed - aborting.[/red]")
+            return False
+        return True
+
     def _serial_ok(self, snap: DeviceSnapshot) -> bool:
         """Refuse to print destructive guidance unless the attached serial is the registered device.
 
         Returns True when it is safe to continue printing flash/wipe commands.
         """
         if snap.serial == REGISTERED_SERIAL:
+            return True
+        serial_ok = getattr(self.registry, "serial_registered", None)
+        if snap.serial and serial_ok and serial_ok(snap.serial):
+            return True
+        if self._unregistered_confirmed and snap.serial:
             return True
         self.print(
             f"[red]Not the registered device.[/red] Attached serial "
