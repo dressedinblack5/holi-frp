@@ -40,7 +40,7 @@ Both locks are independently enforced:
 | Serial | **ZY32HTHCBZ** | `fastboot devices` |
 | SoC | **SM6375 — Qualcomm Snapdragon 695** | `fastboot getvar cpu` (`SM_STRAIT`) |
 | Storage / RAM | 256 GB UFS / 8 GB | `getvar storage/ram` |
-| IMEI | 358833721887752 | `getvar imei` |
+| IMEI | _[oculto — no commitear]_ | `getvar imei` |
 | Android shipped | 15 (latest RETAR build `V1TCS35H.88-16-1`) | lolinet |
 | Bootloader | **MBM-3.0-uefi-...2622** (UEFI ABL, virtual A/B, seamless) | `getvar version-bootloader`, `kernel:uefi` |
 | Secure | yes (hardware-backed Verified Boot) | `getvar secure` |
