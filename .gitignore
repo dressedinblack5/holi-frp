@@ -1,6 +1,10 @@
 # Binary firmware / ROM artifacts (14 GB) — never commit
 firmware/
 lineage/
+*.img
+
+# Magisk module build artifact
+selinux-permissive.zip
 
 # Python
 __pycache__/
