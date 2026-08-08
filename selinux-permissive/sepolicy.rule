@@ -1,0 +1,5 @@
+# Applied by magiskinit at policy load (early boot, before the main policy is
+# loaded) - marks EVERY domain permissive. This is the "stealth" half of the
+# combo: getenforce still reports "Enforcing" (global flag untouched) but no
+# denial is enforced. Complements post-fs-data.sh's visible setenforce 0.
+permissive *
