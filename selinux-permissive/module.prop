@@ -1,0 +1,6 @@
+id=selinux_permissive
+name=SELinux Permissive
+version=v1.0
+versionCode=1
+author=repair-shop
+description=Force SELinux permissive at boot (bangkk / LineageOS 23.2, Magisk v30.x)
