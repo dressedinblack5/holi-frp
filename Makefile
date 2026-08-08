@@ -7,9 +7,10 @@
 #   make smoke      headless GUI import/smoke + CLI --help
 #   make all        test + smoke
 #   make clean      remove __pycache__ and .pytest_cache
+#   make module-zip build selinux-permissive.zip (Magisk module)
 # -----------------------------------------------------------------------------
 
-.PHONY: test lint format format-check smoke all clean
+.PHONY: test lint format format-check smoke all clean module-zip
 
 # Colors
 ifneq (,$(filter $(TERM),dumb linux))
@@ -70,6 +71,16 @@ clean:
 	rm -rf .coverage htmlcov 2>/dev/null || true
 	@printf "$(GREEN)$(BOLD)✓$(RESET) Clean done\n"
 
+# Magisk SELinux-permissive module zip (module.prop at zip root)
+MODULE_DIR := selinux-permissive
+MODULE_ZIP := selinux-permissive.zip
+
+module-zip:
+	@printf "$(BLUE)$(BOLD)▶$(RESET) Building $(MODULE_ZIP)...\n"
+	command -v zip >/dev/null 2>&1 || { printf "$(RED)zip not found$(RESET)\n"; exit 1; }
+	cd "$(MODULE_DIR)" && zip -q -r "../$(MODULE_ZIP)" . -x README.md -x '.*'
+	@printf "$(GREEN)$(BOLD)✓$(RESET) $(MODULE_ZIP) ready (module.prop at zip root)\n"
+
 # Help target
 help:
 	@printf "$(BOLD)holi-frp Makefile$(RESET)\n\n"
@@ -80,4 +91,5 @@ help:
 	@printf "  $(GREEN)smoke$(RESET)       headless GUI + CLI smoke test\n"
 	@printf "  $(GREEN)all$(RESET)         test + smoke\n"
 	@printf "  $(GREEN)clean$(RESET)       remove __pycache__ / .pytest_cache\n"
+	@printf "  $(GREEN)module-zip$(RESET)  build selinux-permissive.zip (Magisk module)\n"
 	@printf "  $(GREEN)help$(RESET)        this message\n"
