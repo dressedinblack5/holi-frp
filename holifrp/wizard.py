@@ -127,9 +127,7 @@ class Wizard:
                 "Refusing to print destructive guidance unless you explicitly "
                 "confirm this specific unit is authorized for service."
             )
-            ans = self.prompt(
-                "Proceed with this unregistered device anyway? [y/N] "
-            )
+            ans = self.prompt("Proceed with this unregistered device anyway? [y/N] ")
             if ans.strip().lower() not in {"y", "yes"}:
                 self.print("[red]Aborted - unregistered device not confirmed.[/red]")
                 return
@@ -561,8 +559,7 @@ class Wizard:
             "bs=4096 count=128 && sync'"
         )
         self.print(
-            "# 3. Verify: dd if=/dev/block/by-name/frp bs=1 count=8 "
-            "| od -c   (expect all \\0)"
+            "# 3. Verify: dd if=/dev/block/by-name/frp bs=1 count=8 | od -c   (expect all \\0)"
         )
         self.print(
             "[yellow]NOTE: signing into a Google account re-arms FRP to that account. "

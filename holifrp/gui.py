@@ -450,9 +450,7 @@ class MainWindow(QMainWindow):
         self._console.clear()
         self._reset_status_labels()
         bridge = PromptBridge()
-        probe = DeviceProbe(
-            serial=serial, registered_serials=self._registry.registered_serials
-        )
+        probe = DeviceProbe(serial=serial, registered_serials=self._registry.registered_serials)
         registry = self._registry
         worker = WizardWorker(probe, registry, bridge, self)
         worker.output.connect(self._on_output)
