@@ -27,3 +27,4 @@ build/
 
 # Runtime probe-log (appends each run) — never commit
 records/unlock_data.txt
+AXE.md
