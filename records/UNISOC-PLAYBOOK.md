@@ -52,7 +52,7 @@ spd_dump --wait=300 exec_addr 0x4ee8 fdl fdl/fdl1-dl.bin 0x5000 fdl fdl/fdl2-dl.
 
 ## 4. Commercial-tool fallback (per earlier) — BFT
 
-- BFT = Best Flash Tool v1.7 by BossV (Miracle Team) — free+trial login (TrialUser), Windows; sends its own authorized FDL pair and "Reset FRP" verb. It DECIMATED the A34. Greyware-adjacent: data.bin AES-7 Âm, VMProtect, 7/26 AV flags ("spyware" per HybridAnalysis) — run in disposable VM. Its per-model list lacks A34 but SC9863A SoC-profile hit.
+- BFT = Best Flash Tool v1.7 by BossV (Miracle Team) — free+trial login (TrialUser), Windows; sends its own authorized FDL pair and a "Reset FRP" verb. It is what actually **unlocked the A34** in this case (user report: "best flash tools worked and unlocked device"). Greyware-adjacent: data.bin is an AES-encrypted 7z, VMProtect-packed, 7/26 AV flags ("spyware" per HybridAnalysis) — run in a disposable VM. Per-model list lacks A34 but the SC9863A SoC-profile entry matched.
 - Alternative at higher price/risk: needrom/LionRome stock PAC + SPD ResearchDownload for reflash/recovery.
 
 ## 5. Guardrails (do not violate)
