@@ -2,6 +2,7 @@
 firmware/
 lineage/
 *.img
+holifrp/BFT.rar
 
 # Magisk module build artifact
 selinux-permissive.zip
@@ -12,10 +13,14 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+.coverage
+.tox/
+htmlcov/
 
 # Caches / tooling
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
 .codegraph
 .omo/
 .playwright-mcp/
@@ -28,3 +33,14 @@ build/
 # Runtime probe-log (appends each run) — never commit
 records/unlock_data.txt
 AXE.md
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
