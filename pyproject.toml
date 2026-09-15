@@ -1,6 +1,6 @@
 [project]
 name = "holi-frp"
-version = "0.1.0"
+version = "0.1.1"
 description = "Guided CLI for owner-authorized Motorola bootloader-unlock / FRP recovery on the SM6375 'holi' family and beyond (stateless wizard)"
 requires-python = ">=3.11"
 dependencies = [
