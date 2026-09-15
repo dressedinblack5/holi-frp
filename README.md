@@ -212,7 +212,9 @@ holifrp/
   wizard.py        stateless guided wizard flow
   models.yaml      per-device registry (tiers, CIDs, erase lists)
 tests/             pytest suite (device, wizard, portal, registry, firmware)
-records/           device profile, playbook, coverage notes, unlock-data ledger
+records/           device profiles, playbooks, coverage notes, unlock-data ledger,
+                 plus FRP case files for other families (LG Velvet EDL 9008,
+                 Moto E22, Samsung A52 5G, ZTE Blade A34)
 moto-unlock-FRP-RUNBOOK.md   authoritative verified workflow documentation
 .openaxe/          moto-frp skill + holi-agent definition
 pyproject.toml     hatchling build, ruff + pytest config
@@ -229,4 +231,5 @@ Ruff is configured for line-length 100 and Python 3.11.
 
 ## Repository
 
-Git is initialized on branch `main`. There is no remote configured.
+Work happens on branch `dev` (default branch `main`), remote `origin` at
+`github.com/dressedinblack5/holi-frp`.
