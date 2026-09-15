@@ -42,5 +42,10 @@ AXE.md
 .DS_Store
 Thumbs.db
 
+# Per-run Unisoc outputs — scripts regenerate these; persist.bin + partitions.xml
+# reference pair for the A34 case stays tracked, new dumps are ignored
+unisoc-tools/partition_*.xml
+unisoc-tools/backup-zte/*.bin
+
 # Logs
 *.log
