@@ -102,8 +102,8 @@ Host: Linux, `mtkclient` in a venv, udev rule granting `0e8d` write access.
 
 ```bash
 # one-time: udev (needs sudo password — must be pasted by the operator)
-echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="0e8d", MODE="0666", TAG+="uaccess"' \
-  | sudo tee /etc/udev/rules.d/52-mtk.rules
+# this rule is tracked in the repo as 52-mtk.rules
+sudo cp 52-mtk.rules /etc/udev/rules.d/
 sudo udevadm control -R && sudo udevadm trigger
 
 # one-time: tool

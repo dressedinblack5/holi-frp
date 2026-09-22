@@ -1,0 +1,19 @@
+# MediaTek BROM / preloader — holi-frp (Samsung SM-A045M FRP case)
+#
+# 0e8d:0003 = BootROM (BROM)      — the real target for mtkclient
+# 0e8d:2000 = MT65xx preloader    — ~1-2 s window, self-crashes into BROM
+# 0e8d:2001 / 0e8d:2008           — preloader variants
+#
+# Install:
+#   sudo cp 52-mtk.rules /etc/udev/rules.d/
+#   sudo udevadm control -R && sudo udevadm trigger
+#
+# Without this, the node lands root:root 0664 (the stock usb_device rule sets no
+# GROUP) and the user gets read-only access — lsusb -v says "Couldn't open device"
+# and mtkclient cannot handshake.
+#
+# 52- sorts after 51-android.rules, whose 0e8d entries cover only PIDs
+# 2005/200a/200c/2048/201c/201d and set MODE=0660 GROUP=adbusers — so 0003 and
+# 2000 fall through to the read-only default unless this file is present.
+
+SUBSYSTEM=="usb", ATTR{idVendor}=="0e8d", MODE="0666", TAG+="uaccess"
