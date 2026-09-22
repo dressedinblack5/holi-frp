@@ -47,5 +47,10 @@ Thumbs.db
 unisoc-tools/partition_*.xml
 unisoc-tools/backup-zte/*.bin
 
+# Local device dumps — partition images (frp/persistent), PIT/DVIF reads.
+# Kept on disk as restore material, never committed: these carry device
+# serials, IMEI/NV data and FRP credential blobs.
+backup/
+
 # Logs
 *.log
