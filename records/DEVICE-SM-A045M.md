@@ -121,6 +121,13 @@ lsusb | grep 0e8d
 $M $T gettargetconfig          # confirm hwcode 0x766 + exploit viability
 $M $T printgpt                 # full partition map
 
+# step 0 on EVERY future MTK job: NVRAM first — this unit has no nvram/nvdata/
+# nvcfg backup (only frp+persistent were saved), so it has no Linux-native
+# IMEI-restore path today
+$M $T r nvram  /path/backup/<model>_nvram_backup.bin
+$M $T r nvdata /path/backup/<model>_nvdata_backup.bin
+$M $T r nvcfg  /path/backup/<model>_nvcfg_backup.bin
+
 $M $T r frp        /path/backup/a045m_frp_backup.bin          # 1 MB
 $M $T r persistent /path/backup/a045m_persistent_backup.bin   # 512 KB
 
