@@ -54,3 +54,9 @@ backup/
 
 # Logs
 *.log
+
+# Bulk dump / backup trees (firmware, partition images, per-device backups).
+# These carry serials + IMEI/NV data and are 9+ GB — never commit.
+backups/
+backup-*/
+firmware/
