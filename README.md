@@ -232,4 +232,4 @@ Ruff is configured for line-length 100 and Python 3.11.
 ## Repository
 
 Work happens on branch `dev` (default branch `main`), remote `origin` at
-`github.com/dressedinblack5/holi-frp`.
+`gitlab.com/dressedinblack/holi-frp`.
